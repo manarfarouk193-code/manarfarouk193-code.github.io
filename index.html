@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manar Farag | Cybersecurity & Digital Forensics Portfolio</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Space Grotesk & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Space Grotesk', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        noir: {
+                            bg: '#09090f',
+                            card: '#12121c',
+                            cardHover: '#1a1a28',
+                            border: '#252538',
+                            rose: '#f43f5e',
+                            amber: '#f59e0b',
+                            muted: '#9ca3af'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #09090f;
+            color: #f3f4f6;
+            background-image: 
+                radial-gradient(circle at 80% 15%, rgba(244, 63, 94, 0.07), transparent 32%),
+                radial-gradient(circle at 15% 75%, rgba(245, 158, 11, 0.05), transparent 32%);
+        }
+        .forensic-dots {
+            background-size: 28px 28px;
+            background-image: radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px);
+        }
+        .glow-rose {
+            box-shadow: 0 0 22px rgba(244, 63, 94, 0.22);
+        }
+        .glow-rose:hover {
+            box-shadow: 0 0 32px rgba(244, 63, 94, 0.4);
+        }
+        .terminal-cursor::after {
+            content: '▌';
+            animation: blink 1s step-end infinite;
+            color: #f43f5e;
+            margin-left: 4px;
+        }
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #09090f;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #252538;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #f43f5e;
+        }
+    </style>
+</head>
+<body class="font-sans antialiased selection:bg-noir-rose selection:text-white">
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-noir-card border border-noir-rose text-white px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3">
+            <i class="fa-solid fa-circle-check text-noir-rose"></i>
+            <span id="toast-message" class="text-sm font-mono">Updated!</span>
+        </div>
+    </div>
+
+    <!-- Top Navigation -->
+    <header class="fixed top-0 w-full z-40 bg-noir-bg/85 backdrop-blur-md border-b border-noir-border">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- Brand -->
+                <a href="#" class="flex items-center gap-3 group">
+                    <div class="w-9 h-9 rounded-lg bg-noir-rose/10 border border-noir-rose/40 flex items-center justify-center text-noir-rose group-hover:bg-noir-rose group-hover:text-white transition-all">
+                        <i class="fa-solid fa-fingerprint text-lg"></i>
+                    </div>
+                    <span class="font-mono font-bold text-lg tracking-tight text-white">
+                        MANAR<span class="text-noir-rose">.DFIR</span>
+                    </span>
+                </a>
+
+                <!-- Links -->
+                <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-noir-muted">
+                    <a href="#about" class="hover:text-noir-rose transition-colors">Profile</a>
+                    <a href="#arsenal" class="hover:text-noir-rose transition-colors">Forensic Stack</a>
+                    <a href="#projects" class="hover:text-noir-rose transition-colors">Case Studies</a>
+                    <a href="#standards" class="hover:text-noir-rose transition-colors">Standards</a>
+                    <a href="#contact" class="hover:text-noir-rose transition-colors">Contact</a>
+                </nav>
+
+                <!-- Customize Trigger -->
+                <div class="flex items-center gap-3">
+                    <button onclick="openEditModal()" class="px-3.5 py-2 rounded-lg bg-noir-card hover:bg-noir-cardHover border border-noir-border text-xs sm:text-sm font-mono text-noir-amber flex items-center gap-2 transition-all cursor-pointer">
+                        <i class="fa-solid fa-sliders"></i>
+                        <span class="hidden sm:inline">Customize Profile</span>
+                    </button>
+                    <button onclick="toggleMobileMenu()" class="md:hidden p-2 rounded-lg text-noir-muted hover:text-white hover:bg-noir-card">
+                        <i class="fa-solid fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-noir-card border-b border-noir-border px-4 pt-2 pb-4 space-y-2">
+            <a href="#about" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-lg text-base font-medium text-noir-muted hover:text-noir-rose hover:bg-noir-bg">Profile</a>
+            <a href="#arsenal" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-lg text-base font-medium text-noir-muted hover:text-noir-rose hover:bg-noir-bg">Forensic Stack</a>
+            <a href="#projects" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-lg text-base font-medium text-noir-muted hover:text-noir-rose hover:bg-noir-bg">Case Studies</a>
+            <a href="#standards" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-lg text-base font-medium text-noir-muted hover:text-noir-rose hover:bg-noir-bg">Standards</a>
+            <a href="#contact" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-lg text-base font-medium text-noir-muted hover:text-noir-rose hover:bg-noir-bg">Contact</a>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="relative pt-28 pb-20 lg:pt-36 lg:pb-28 forensic-dots overflow-hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="max-w-4xl">
+                <!-- Live Terminal Pill -->
+                <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-noir-card border border-noir-border mb-6">
+                    <span class="w-2 h-2 rounded-full bg-noir-rose animate-pulse"></span>
+                    <code class="font-mono text-xs sm:text-sm text-noir-rose">manar@forensics:~# <span id="typing-text" class="text-gray-200">verify --hash sha256</span><span class="terminal-cursor"></span></code>
+                </div>
+
+                <!-- Headline -->
+                <h1 class="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-white mb-4">
+                    Hello, I'm <span id="display-name" class="text-transparent bg-clip-text bg-gradient-to-r from-noir-rose to-noir-amber">Manar Farag</span>
+                </h1>
+
+                <h2 class="text-xl sm:text-2xl lg:text-3xl font-medium text-gray-300 mb-6 leading-snug">
+                    Cybersecurity Undergraduate | <span class="text-noir-amber">Digital Forensics & Incident Response (DFIR)</span>
+                </h2>
+
+                <p class="text-base sm:text-lg text-noir-muted max-w-2xl mb-8 leading-relaxed">
+                    Dedicated to digital evidence preservation, forensic artifact examination, incident timeline reconstruction, and NIST-compliant media sanitization at the <strong class="text-white">Faculty of Artificial Intelligence — Cybersecurity Department</strong>. Based in <span id="display-location" class="text-white font-medium">Egypt</span>.
+                </p>
+
+                <!-- CTA Buttons -->
+                <div class="flex flex-wrap items-center gap-4">
+                    <a href="#projects" class="px-6 py-3.5 rounded-xl bg-noir-rose text-white font-bold text-sm sm:text-base hover:bg-rose-500 transition-all glow-rose flex items-center gap-2">
+                        <i class="fa-solid fa-folder-open"></i>
+                        Inspect Case Studies
+                    </a>
+                    <a href="#contact" class="px-6 py-3.5 rounded-xl bg-noir-card hover:bg-noir-cardHover text-white border border-noir-border font-semibold text-sm sm:text-base transition-all flex items-center gap-2">
+                        <i class="fa-solid fa-paper-plane text-noir-amber"></i>
+                        Get In Touch
+                    </a>
+                </div>
+
+                <!-- Metrics Bar -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-14 pt-8 border-t border-noir-border/80">
+                    <div>
+                        <p class="font-mono text-2xl font-bold text-noir-rose">04</p>
+                        <p class="text-xs sm:text-sm text-noir-muted mt-1">Forensic Investigations</p>
+                    </div>
+                    <div>
+                        <p class="font-mono text-2xl font-bold text-noir-amber">NIST</p>
+                        <p class="text-xs sm:text-sm text-noir-muted mt-1">NICE & SP 800-88 Compliant</p>
+                    </div>
+                    <div>
+                        <p class="font-mono text-2xl font-bold text-white">SHA-256</p>
+                        <p class="text-xs sm:text-sm text-noir-muted mt-1">Evidence Integrity Verified</p>
+                    </div>
+                    <div>
+                        <p class="font-mono text-2xl font-bold text-noir-rose">SIFT</p>
+                        <p class="text-xs sm:text-sm text-noir-muted mt-1">Isolated Lab Workflows</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Profile / About Section -->
+    <section id="about" class="py-20 bg-noir-card/45 border-y border-noir-border">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+                <!-- Left Column -->
+                <div class="lg:col-span-7 space-y-6">
+                    <div class="inline-flex items-center gap-2 text-noir-rose font-mono text-sm">
+                        <span>[01]</span>
+                        <span class="uppercase tracking-wider">Investigator Profile</span>
+                    </div>
+                    <h2 class="text-3xl sm:text-4xl font-bold text-white">
+                        Methodical Digital Investigation & Evidence Integrity
+                    </h2>
+                    <p class="text-noir-muted leading-relaxed">
+                        I am a Cybersecurity Undergraduate student in the <strong class="text-white">Cybersecurity Department, Faculty of Artificial Intelligence</strong>. My specialization focuses on Digital Forensics, Incident Response (DFIR), and security governance standards.
+                    </p>
+                    <p class="text-noir-muted leading-relaxed">
+                        From designing isolated forensic laboratory procedures to reconstructing multi-source incident timelines and executing NIST SP 800-88 media sanitization, I prioritize repeatable, legally admissible, and evidence-backed findings.
+                    </p>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+                        <div class="p-4 rounded-xl bg-noir-bg border border-noir-border flex items-start gap-3">
+                            <i class="fa-solid fa-shield-halved text-noir-rose mt-1"></i>
+                            <div>
+                                <h4 class="font-semibold text-white text-sm">Forensic Soundness</h4>
+                                <p class="text-xs text-noir-muted mt-1">Strict Chain of Custody tracking, write-blocking, and cryptographic hash validation.</p>
+                            </div>
+                        </div>
+                        <div class="p-4 rounded-xl bg-noir-bg border border-noir-border flex items-start gap-3">
+                            <i class="fa-solid fa-file-shield text-noir-amber mt-1"></i>
+                            <div>
+                                <h4 class="font-semibold text-white text-sm">Structured Documentation</h4>
+                                <p class="text-xs text-noir-muted mt-1">Clear separation of verified facts, technical hypotheses, and actionable recommendations.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column: Investigator Dossier Card -->
+                <div class="lg:col-span-5">
+                    <div class="rounded-2xl bg-noir-bg border border-noir-border overflow-hidden shadow-2xl">
+                        <div class="bg-noir-card px-5 py-3.5 border-b border-noir-border flex items-center justify-between">
+                            <span class="font-mono text-xs text-noir-rose font-semibold flex items-center gap-2">
+                                <i class="fa-solid fa-id-badge"></i> INVESTIGATOR_DOSSIER.YAML
+                            </span>
+                            <span class="px-2 py-0.5 rounded bg-noir-rose/15 text-noir-rose font-mono text-[10px]">ACTIVE</span>
+                        </div>
+                        <div class="p-6 font-mono text-xs sm:text-sm space-y-3">
+                            <p><span class="text-noir-amber">subject:</span> <span class="text-white">"Manar Farag"</span></p>
+                            <p><span class="text-noir-amber">program:</span> <span class="text-gray-300">"Cybersecurity Undergraduate"</span></p>
+                            <p><span class="text-noir-amber">faculty:</span> <span class="text-gray-300">"Faculty of Artificial Intelligence"</span></p>
+                            <p><span class="text-noir-amber">core_domains:</span></p>
+                            <ul class="pl-4 space-y-1.5 text-rose-300">
+                                <li>- Disk & File System Forensics</li>
+                                <li>- Memory & Windows Artifact Analysis</li>
+                                <li>- OSINT & Incident Timeline Reconstruction</li>
+                                <li>- NIST SP 800-88 Media Sanitization</li>
+                            </ul>
+                            <p class="pt-2 border-t border-noir-border/70">
+                                <span class="text-noir-amber">availability:</span> <span class="text-emerald-400">"DFIR / SOC Internships"</span>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Technical Stack Section -->
+    <section id="arsenal" class="py-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-16">
+                <div class="inline-flex items-center gap-2 text-noir-rose font-mono text-sm mb-2">
+                    <span>[02]</span>
+                    <span class="uppercase tracking-wider">Forensic Stack</span>
+                </div>
+                <h2 class="text-3xl sm:text-4xl font-bold text-white mb-4">Tools, Environments & Frameworks</h2>
+                <p class="text-noir-muted">Practical command of digital forensic imaging suites, volatile memory analyzers, and NIST cybersecurity standards.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- Card 1 -->
+                <div class="p-6 rounded-2xl bg-noir-card border border-noir-border hover:border-noir-rose/50 transition-all">
+                    <div class="w-12 h-12 rounded-xl bg-noir-rose/10 border border-noir-rose/30 flex items-center justify-center text-noir-rose mb-6">
+                        <i class="fa-solid fa-compact-disc text-xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-2">Disk & Memory Forensics</h3>
+                    <p class="text-sm text-noir-muted mb-6">Forensic image acquisition, deleted file carving, RAM dump inspection, and OS artifact analysis.</p>
+                    <div class="flex flex-wrap gap-2">
+                        <span class="px-3 py-1.5 rounded-lg bg-noir-bg border border-noir-border font-mono text-xs text-gray-200">Autopsy</span>
+                        <span class="px-3 py-1.5 rounded-lg bg-noir-bg border border-noir-border font-mono text-xs text-gray-200">FTK Imager</span>
+                        <span class="px-3 py-1.5 rounded-lg bg-noir-bg border border-noir-border font-mono text-xs text-gray-200">The Sleuth Kit</span>
+                        <span class="px-3 py-1.5 rounded-lg bg-noir-bg border border-noir-border font-mono text-xs text-gray-200">Volatility</span>
+                        <span class="px-3 py-1.5 rounded-lg bg-noir-bg border border-noir-border font-mono text-xs text-gray-200">Zimmerman Tools</span>
+                        <span class="px-3 py-1.5 rounded-lg bg-noir-bg border border-noir-border font-mono text-xs text-noir-rose">SIFT Workstation</span>
+                    </div>
+                </div>
+
+                <!-- Card 2 -->
+                <div class="p-6 rounded-2xl bg-noir-card border border-noir-border hover:border-noir-amber/50 transition-all">
+                    <div class="w-12 h-12 rounded-xl bg-noir-amber/10 border border-noir-amber/30 flex items-center justify-center text-noir-amber mb-6">
+                        <i class="fa-solid fa-diagram-project text-xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-2">Network & Case Analysis</h3>
+                    <p class="text-sm text-noir-muted mb-6">Packet capture inspection, OSINT source reliability rating, timeline correlation, and hypothesis testing.</p>
+                    <div class="flex flex-wrap gap-2">
+                        <span class="px-3 py-1.5 rounded-lg bg-noir-bg border border-noir-border font-mono text-xs text-gray-200">Wireshark</span>
+                        <span class="px-3 py-1.5 rounded-lg bg-noir-bg border border-noir-border font-mono text-xs text-gray-200">Timeline Reconstruction</span>
+                        <span class="px-3 py-1.5 rounded-lg bg-noir-bg border border-noir-border font-mono text-xs text-gray-200">OSINT Verification</span>
+                        <span class="px-3 py-1.5 rounded-lg bg-noir-bg border border-noir-border font-mono text-xs text-gray-200">SHA-256 / MD5</span>
+                        <span class="px-3 py-1.5 rounded-lg bg-noir-bg border border-noir-border font-mono text-xs text-noir-amber">Forensic Reporting</span>
+                    </div>
+                </div>
+
+                <!-- Card 3 -->
+                <div id="standards" class="p-6 rounded-2xl bg-noir-card border border-noir-border hover:border-noir-rose/50 transition-all">
+                    <div class="w-12 h-12 rounded-xl bg-rose-500/10 border border-rose-500/30 flex items-center justify-center text-rose-400 mb-6">
+                        <i class="fa-solid fa-gavel text-xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-2">Governance & Sanitization</h3>
+                    <p class="text-sm text-noir-muted mb-6">Workforce role mapping and certified storage media disposal protocols across magnetic and flash drives.</p>
+                    <div class="flex flex-wrap gap-2">
+                        <span class="px-3 py-1.5 rounded-lg bg-noir-bg border border-noir-border font-mono text-xs text-gray-200">NIST NICE Framework</span>
+                        <span class="px-3 py-1.5 rounded-lg bg-noir-bg border border-noir-border font-mono text-xs text-gray-200">NIST SP 800-88</span>
+                        <span class="px-3 py-1.5 rounded-lg bg-noir-bg border border-noir-border font-mono text-xs text-gray-200">Clear / Purge / Destroy</span>
+                        <span class="px-3 py-1.5 rounded-lg bg-noir-bg border border-noir-border font-mono text-xs text-gray-200">Chain of Custody</span>
+                        <span class="px-3 py-1.5 rounded-lg bg-noir-bg border border-noir-border font-mono text-xs text-rose-300">KST Matrix</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Case Studies Section -->
+    <section id="projects" class="py-20 bg-noir-card/45 border-t border-noir-border">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-end justify-between mb-14 gap-4">
+                <div>
+                    <div class="inline-flex items-center gap-2 text-noir-rose font-mono text-sm mb-2">
+                        <span>[03]</span>
+                        <span class="uppercase tracking-wider">Forensic Case Studies</span>
+                    </div>
+                    <h2 class="text-3xl sm:text-4xl font-bold text-white">Hands-On Digital Forensics Projects</h2>
+                </div>
+                <p class="text-sm text-noir-muted max-w-md">
+                    Select any case study card below to view full technical execution steps, artifacts, and deliverables.
+                </p>
+            </div>
+
+            <!-- 4 Projects Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8" id="projects-grid"></div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="py-20 border-t border-noir-border">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="rounded-3xl bg-noir-card border border-noir-border p-8 sm:p-12 relative overflow-hidden">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
+                    <!-- Left Info -->
+                    <div>
+                        <div class="inline-flex items-center gap-2 text-noir-rose font-mono text-sm mb-3">
+                            <span>[04]</span>
+                            <span class="uppercase tracking-wider">Direct Channel</span>
+                        </div>
+                        <h2 class="text-3xl font-bold text-white mb-4">Connect for DFIR & Cybersecurity Roles</h2>
+                        <p class="text-noir-muted text-sm sm:text-base mb-8 leading-relaxed">
+                            Available for SOC Analyst internships, Digital Forensics lab collaborations, and cybersecurity opportunities. Copy my email or connect via LinkedIn and GitHub below.
+                        </p>
+
+                        <div class="space-y-4">
+                            <!-- Email Box -->
+                            <div class="flex items-center justify-between p-3.5 rounded-xl bg-noir-bg border border-noir-border">
+                                <div class="flex items-center gap-3 overflow-hidden">
+                                    <i class="fa-solid fa-envelope text-noir-rose"></i>
+                                    <span id="display-email" class="font-mono text-xs sm:text-sm text-gray-200 truncate">manar.farag@cyber-dfir.com</span>
+                                </div>
+                                <button onclick="copyField('display-email', 'Email address')" class="px-3 py-1.5 rounded-lg bg-noir-card hover:bg-noir-cardHover text-xs font-mono text-noir-amber border border-noir-border shrink-0 cursor-pointer">
+                                    <i class="fa-regular fa-copy mr-1"></i> Copy
+                                </button>
+                            </div>
+
+                            <!-- Social Buttons -->
+                            <div class="flex flex-wrap gap-3 pt-2">
+                                <a id="link-linkedin" href="https://www.linkedin.com/" target="_blank" rel="noopener noreferrer" class="flex-1 min-w-[140px] py-3 px-4 rounded-xl bg-noir-bg hover:bg-noir-cardHover border border-noir-border flex items-center justify-center gap-2 text-sm font-semibold text-white transition-all">
+                                    <i class="fa-brands fa-linkedin text-noir-amber text-lg"></i>
+                                    LinkedIn
+                                </a>
+                                <a id="link-github" href="https://github.com/" target="_blank" rel="noopener noreferrer" class="flex-1 min-w-[140px] py-3 px-4 rounded-xl bg-noir-bg hover:bg-noir-cardHover border border-noir-border flex items-center justify-center gap-2 text-sm font-semibold text-white transition-all">
+                                    <i class="fa-brands fa-github text-noir-rose text-lg"></i>
+                                    GitHub
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Form -->
+                    <form onsubmit="handleContactSubmit(event)" class="space-y-4 bg-noir-bg p-6 rounded-2xl border border-noir-border">
+                        <div>
+                            <label class="block font-mono text-xs text-noir-muted mb-1.5">CONTACT_NAME</label>
+                            <input type="text" required placeholder="Recruiter / Team Lead Name" class="w-full px-4 py-2.5 rounded-xl bg-noir-card border border-noir-border text-sm text-white focus:outline-none focus:border-noir-rose">
+                        </div>
+                        <div>
+                            <label class="block font-mono text-xs text-noir-muted mb-1.5">CONTACT_EMAIL</label>
+                            <input type="email" required placeholder="name@organization.com" class="w-full px-4 py-2.5 rounded-xl bg-noir-card border border-noir-border text-sm text-white focus:outline-none focus:border-noir-rose">
+                        </div>
+                        <div>
+                            <label class="block font-mono text-xs text-noir-muted mb-1.5">MESSAGE_PAYLOAD</label>
+                            <textarea rows="3" required placeholder="Hello Manar, I reviewed your Digital Forensics portfolio..." class="w-full px-4 py-2.5 rounded-xl bg-noir-card border border-noir-border text-sm text-white focus:outline-none focus:border-noir-rose"></textarea>
+                        </div>
+                        <button type="submit" class="w-full py-3 rounded-xl bg-noir-rose text-white font-bold text-sm hover:bg-rose-500 transition-all cursor-pointer flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-paper-plane"></i>
+                            Send Message
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="py-8 border-t border-noir-border text-center text-xs sm:text-sm text-noir-muted font-mono">
+        <div class="max-w-7xl mx-auto px-4">
+            <p>Digital Forensics & Cybersecurity Portfolio | <span id="footer-name" class="text-noir-rose">Manar Farag</span> &copy; 2026</p>
+        </div>
+    </footer>
+
+    <!-- Case Study Modal -->
+    <div id="project-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+        <div class="bg-noir-card border border-noir-border rounded-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto shadow-2xl">
+            <div class="sticky top-0 bg-noir-card/95 backdrop-blur-md px-6 py-4 border-b border-noir-border flex items-center justify-between">
+                <span id="modal-tag" class="font-mono text-xs px-2.5 py-1 rounded-md bg-noir-rose/10 text-noir-rose border border-noir-rose/30">CASE-01</span>
+                <button onclick="closeProjectModal()" class="p-2 rounded-lg text-noir-muted hover:text-white hover:bg-noir-bg cursor-pointer">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <div class="p-6 sm:p-8 space-y-6">
+                <div>
+                    <h3 id="modal-title" class="text-2xl font-bold text-white mb-2"></h3>
+                    <p id="modal-subtitle" class="text-sm font-mono text-noir-amber"></p>
+                </div>
+                <p id="modal-overview" class="text-gray-300 text-sm sm:text-base leading-relaxed"></p>
+                
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="p-4 rounded-xl bg-noir-bg border border-noir-border">
+                        <h4 class="font-mono text-xs text-noir-rose uppercase mb-3">Technical Execution</h4>
+                        <ul id="modal-steps" class="space-y-2 text-xs sm:text-sm text-noir-muted list-disc list-inside"></ul>
+                    </div>
+                    <div class="p-4 rounded-xl bg-noir-bg border border-noir-border">
+                        <h4 class="font-mono text-xs text-noir-amber uppercase mb-3">Deliverables & Artifacts</h4>
+                        <ul id="modal-deliverables" class="space-y-2 text-xs sm:text-sm text-noir-muted list-disc list-inside"></ul>
+                    </div>
+                </div>
+
+                <div>
+                    <h4 class="font-mono text-xs text-gray-400 uppercase mb-2">Tools & Standards Applied</h4>
+                    <div id="modal-tools" class="flex flex-wrap gap-2"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Customize Profile Modal -->
+    <div id="edit-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+        <div class="bg-noir-card border border-noir-border rounded-2xl max-w-lg w-full shadow-2xl">
+            <div class="px-6 py-4 border-b border-noir-border flex items-center justify-between">
+                <h3 class="font-mono font-bold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-sliders text-noir-rose"></i>
+                    Customize Portfolio Details
+                </h3>
+                <button onclick="closeEditModal()" class="p-2 rounded-lg text-noir-muted hover:text-white cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form onsubmit="saveProfileChanges(event)" class="p-6 space-y-4">
+                <div>
+                    <label class="block font-mono text-xs text-noir-muted mb-1">FULL NAME</label>
+                    <input type="text" id="input-name" placeholder="Manar Farag" class="w-full px-3.5 py-2 rounded-xl bg-noir-bg border border-noir-border text-sm text-white focus:outline-none focus:border-noir-rose">
+                </div>
+                <div>
+                    <label class="block font-mono text-xs text-noir-muted mb-1">LOCATION</label>
+                    <input type="text" id="input-location" placeholder="Egypt" class="w-full px-3.5 py-2 rounded-xl bg-noir-bg border border-noir-border text-sm text-white focus:outline-none focus:border-noir-rose">
+                </div>
+                <div>
+                    <label class="block font-mono text-xs text-noir-muted mb-1">EMAIL ADDRESS</label>
+                    <input type="email" id="input-email" placeholder="manar.farag@cyber-dfir.com" class="w-full px-3.5 py-2 rounded-xl bg-noir-bg border border-noir-border text-sm text-white focus:outline-none focus:border-noir-rose">
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-mono text-xs text-noir-muted mb-1">LINKEDIN URL</label>
+                        <input type="url" id="input-linkedin" placeholder="https://www.linkedin.com/in/..." class="w-full px-3.5 py-2 rounded-xl bg-noir-bg border border-noir-border text-sm text-white focus:outline-none focus:border-noir-rose">
+                    </div>
+                    <div>
+                        <label class="block font-mono text-xs text-noir-muted mb-1">GITHUB URL</label>
+                        <input type="url" id="input-github" placeholder="https://github.com/..." class="w-full px-3.5 py-2 rounded-xl bg-noir-bg border border-noir-border text-sm text-white focus:outline-none focus:border-noir-rose">
+                    </div>
+                </div>
+                <div class="pt-3 flex items-center justify-end gap-3">
+                    <button type="button" onclick="closeEditModal()" class="px-4 py-2 rounded-xl bg-noir-bg text-noir-muted text-sm hover:text-white cursor-pointer">Cancel</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-noir-rose text-white font-bold text-sm hover:bg-rose-500 cursor-pointer">Apply & Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Script Logic -->
+    <script>
+        const caseStudies = [
+            {
+                id: "CASE-01",
+                title: "Digital Forensics Workforce Analysis (NICE Framework)",
+                subtitle: "Competency Mapping & KST Gap Evaluation",
+                icon: "fa-users-gear",
+                accent: "rose",
+                summary: "Comprehensive research and structural analysis of the NIST NICE Workforce Framework to map specialized Digital Forensics work roles, Knowledge, Skills, and Tasks (KSTs), and evaluate entry-level competency requirements.",
+                steps: [
+                    "Analyzed NICE Framework taxonomy and classification methodology.",
+                    "Identified and verified 3+ core Digital Forensics work roles against official NIST documentation.",
+                    "Extracted exact Knowledge (K), Skills (S), and Tasks (T) statements.",
+                    "Constructed a structured KST Competency Mapping Matrix.",
+                    "Evaluated legal admissibility skills and certification pathways."
+                ],
+                deliverables: [
+                    "Verified NICE Work Roles Profile",
+                    "KST Competency Mapping Matrix",
+                    "Professional Responsibilities Table",
+                    "Entry-Level Competency Gap Analysis Report"
+                ],
+                tools: ["NIST NICE Framework", "Competency Matrix", "Technical Reporting", "Gap Analysis"]
+            },
+            {
+                id: "CASE-02",
+                title: "Digital Forensics Laboratory Instruction & Environment Design",
+                subtitle: "Reproducible Forensic SOPs & Peer Validation",
+                icon: "fa-microscope",
+                accent: "amber",
+                summary: "Designed, configured, and validated a controlled Digital Forensics laboratory environment and step-by-step Standard Operating Procedure (SOP) for forensic disk and artifact examination.",
+                steps: [
+                    "Architected an isolated forensic examination environment (SIFT / Windows VM).",
+                    "Defined realistic data exfiltration scenario and acquisition scope.",
+                    "Documented step-by-step imaging, hash verification, and artifact analysis commands.",
+                    "Executed peer-validation testing to eliminate ambiguities in the lab manual."
+                ],
+                deliverables: [
+                    "10-15 Page Laboratory Instruction Manual",
+                    "Lab Architecture & Isolation Diagram",
+                    "Verified Command & Hash Logs",
+                    "Peer-Testing Revision Log"
+                ],
+                tools: ["Autopsy", "FTK Imager", "The Sleuth Kit", "Volatility", "Wireshark", "SIFT Workstation"]
+            },
+            {
+                id: "CASE-03",
+                title: "Incident Investigation: 6th of October District Advertising Incident",
+                subtitle: "OSINT Gathering, Timeline Reconstruction & Chain of Custody",
+                icon: "fa-timeline",
+                accent: "rose",
+                summary: "Conducted a structured Digital Forensics investigation into the reported public display incident in 6th of October District—separating verified facts from assumptions, mapping evidence sources, and formulating technical attack hypotheses.",
+                steps: [
+                    "Compiled a verified Source Register distinguishing primary evidence from third-party reports.",
+                    "Identified critical digital evidence custodians (CMS logs, display controllers, network devices, CCTV).",
+                    "Drafted formal Evidence Acquisition Plan and Chain of Custody documentation.",
+                    "Reconstructed a chronological incident timeline with confidence ratings.",
+                    "Developed 3+ technical attack hypotheses (CMS compromise, credential theft, controller breach)."
+                ],
+                deliverables: [
+                    "Source Reliability Register",
+                    "Digital Evidence Identification Matrix",
+                    "Chain of Custody & Acquisition Plan",
+                    "Chronological Incident Timeline & Hypothesis Report"
+                ],
+                tools: ["OSINT Verification", "Chain of Custody", "Timeline Analysis", "Incident Response", "Hypothesis Testing"]
+            },
+            {
+                id: "CASE-04",
+                title: "Storage Media Sanitization Based on NIST SP 800-88",
+                subtitle: "Clear, Purge & Destroy Execution & Verification",
+                icon: "fa-eraser",
+                accent: "amber",
+                summary: "Applied NIST SP 800-88 Guidelines for Media Sanitization across HDD, SSD, and USB flash storage technologies—executing controlled sanitization, verifying data irrecoverability, and issuing formal sanitization certificates.",
+                steps: [
+                    "Evaluated Clear, Purge, and Destroy methodologies against storage media physics (magnetic vs. flash wear-leveling).",
+                    "Built a multi-factor Sanitization Decision Matrix based on data sensitivity and media reuse.",
+                    "Executed controlled sanitization procedures on authorized test media.",
+                    "Verified completion using disk inspection and hashing utilities, noting verification limitations."
+                ],
+                deliverables: [
+                    "Clear vs. Purge vs. Destroy Comparative Matrix",
+                    "Storage Media Classification & Decision Matrix",
+                    "Tool Execution & Verification Logs",
+                    "Formal Media Sanitization Certificate"
+                ],
+                tools: ["NIST SP 800-88", "Disk Inspection Utilities", "SHA-256 Hashing", "Media Sanitization Record"]
+            }
+        ];
+
+        function renderProjects() {
+            const grid = document.getElementById('projects-grid');
+            grid.innerHTML = caseStudies.map((project, index) => `
+                <div onclick="openProjectModal(${index})" class="group rounded-2xl bg-noir-bg border border-noir-border hover:border-noir-${project.accent} p-6 sm:p-8 transition-all duration-300 cursor-pointer flex flex-col justify-between hover:-translate-y-1 shadow-lg">
+                    <div>
+                        <div class="flex items-center justify-between mb-6">
+                            <span class="font-mono text-xs px-3 py-1 rounded-full bg-noir-${project.accent}/10 text-noir-${project.accent} border border-noir-${project.accent}/30">
+                                ${project.id}
+                            </span>
+                            <div class="w-10 h-10 rounded-xl bg-noir-card border border-noir-border flex items-center justify-center text-noir-${project.accent} group-hover:scale-110 transition-transform">
+                                <i class="fa-solid ${project.icon}"></i>
+                            </div>
+                        </div>
+                        <h3 class="text-xl font-bold text-white group-hover:text-noir-${project.accent} transition-colors mb-2">
+                            ${project.title}
+                        </h3>
+                        <p class="font-mono text-xs text-noir-muted mb-4">${project.subtitle}</p>
+                        <p class="text-sm text-gray-400 leading-relaxed mb-6">
+                            ${project.summary}
+                        </p>
+                    </div>
+                    <div>
+                        <div class="flex flex-wrap gap-2 mb-6">
+                            ${project.tools.slice(0, 3).map(tool => `
+                                <span class="px-2.5 py-1 rounded-md bg-noir-card border border-noir-border font-mono text-[11px] text-gray-300">${tool}</span>
+                            `).join('')}
+                            ${project.tools.length > 3 ? `<span class="px-2.5 py-1 rounded-md bg-noir-card font-mono text-[11px] text-noir-muted">+${project.tools.length - 3}</span>` : ''}
+                        </div>
+                        <div class="pt-4 border-t border-noir-border flex items-center justify-between text-xs font-mono text-noir-${project.accent}">
+                            <span>INSPECT CASE FILE</span>
+                            <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition-transform"></i>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function openProjectModal(index) {
+            const project = caseStudies[index];
+            document.getElementById('modal-tag').textContent = project.id;
+            document.getElementById('modal-title').textContent = project.title;
+            document.getElementById('modal-subtitle').textContent = project.subtitle;
+            document.getElementById('modal-overview').textContent = project.summary;
+
+            document.getElementById('modal-steps').innerHTML = project.steps.map(s => `<li>${s}</li>`).join('');
+            document.getElementById('modal-deliverables').innerHTML = project.deliverables.map(d => `<li>${d}</li>`).join('');
+            document.getElementById('modal-tools').innerHTML = project.tools.map(t => `
+                <span class="px-3 py-1 rounded-lg bg-noir-bg border border-noir-border font-mono text-xs text-gray-200">${t}</span>
+            `).join('');
+
+            const modal = document.getElementById('project-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeProjectModal() {
+            const modal = document.getElementById('project-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function openEditModal() {
+            document.getElementById('input-name').value = document.getElementById('display-name').textContent;
+            document.getElementById('input-location').value = document.getElementById('display-location').textContent;
+            document.getElementById('input-email').value = document.getElementById('display-email').textContent;
+            document.getElementById('input-linkedin').value = document.getElementById('link-linkedin').href;
+            document.getElementById('input-github').value = document.getElementById('link-github').href;
+
+            const modal = document.getElementById('edit-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeEditModal() {
+            const modal = document.getElementById('edit-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function saveProfileChanges(event) {
+            event.preventDefault();
+            const name = document.getElementById('input-name').value.trim() || "Manar Farag";
+            const location = document.getElementById('input-location').value.trim() || "Egypt";
+            const email = document.getElementById('input-email').value.trim() || "manar.farag@cyber-dfir.com";
+            const linkedin = document.getElementById('input-linkedin').value.trim() || "https://www.linkedin.com/";
+            const github = document.getElementById('input-github').value.trim() || "https://github.com/";
+
+            const profileData = { name, location, email, linkedin, github };
+            try {
+                localStorage.setItem('dfir_portfolio_profile_manar_v1', JSON.stringify(profileData));
+            } catch (e) {}
+            applyProfileData(profileData);
+            closeEditModal();
+            showToast("Profile updated successfully!");
+        }
+
+        function applyProfileData(data) {
+            document.getElementById('display-name').textContent = data.name;
+            document.getElementById('footer-name').textContent = data.name;
+            document.getElementById('display-location').textContent = data.location;
+            document.getElementById('display-email').textContent = data.email;
+            document.getElementById('link-linkedin').href = data.linkedin;
+            document.getElementById('link-github').href = data.github;
+        }
+
+        function loadSavedProfile() {
+            try {
+                const saved = localStorage.getItem('dfir_portfolio_profile_manar_v1');
+                if (saved) {
+                    applyProfileData(JSON.parse(saved));
+                }
+            } catch (e) {}
+        }
+
+        function copyField(elementId, label) {
+            const text = document.getElementById(elementId).textContent;
+            const tempInput = document.createElement('textarea');
+            tempInput.value = text;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            try {
+                document.execCommand('copy');
+                showToast(`${label} copied to clipboard!`);
+            } catch (err) {
+                showToast(`Could not copy ${label}.`);
+            }
+            document.body.removeChild(tempInput);
+        }
+
+        function handleContactSubmit(event) {
+            event.preventDefault();
+            event.target.reset();
+            showToast("Message logged! Ready for direct follow-up.");
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').textContent = message;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        }
+
+        const commands = [
+            "verify --hash sha256",
+            "ftk-imager --acquire disk0.E01",
+            "volatility -f memory.dump netscan",
+            "nist-sp800-88 --method purge --cert"
+        ];
+        let cmdIdx = 0;
+        let charIdx = 0;
+        let isDeleting = false;
+
+        function typeTerminal() {
+            const target = document.getElementById('typing-text');
+            if (!target) return;
+            const currentCmd = commands[cmdIdx];
+
+            if (isDeleting) {
+                target.textContent = currentCmd.substring(0, charIdx - 1);
+                charIdx--;
+            } else {
+                target.textContent = currentCmd.substring(0, charIdx + 1);
+                charIdx++;
+            }
+
+            let speed = isDeleting ? 40 : 85;
+
+            if (!isDeleting && charIdx === currentCmd.length) {
+                speed = 2200;
+                isDeleting = true;
+            } else if (isDeleting && charIdx === 0) {
+                isDeleting = false;
+                cmdIdx = (cmdIdx + 1) % commands.length;
+                speed = 400;
+            }
+
+            setTimeout(typeTerminal, speed);
+        }
+
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeProjectModal();
+                closeEditModal();
+            }
+        });
+
+        document.getElementById('project-modal').addEventListener('click', (e) => {
+            if (e.target.id === 'project-modal') closeProjectModal();
+        });
+
+        document.getElementById('edit-modal').addEventListener('click', (e) => {
+            if (e.target.id === 'edit-modal') closeEditModal();
+        });
+
+        window.onload = function() {
+            renderProjects();
+            loadSavedProfile();
+            typeTerminal();
+        };
+    </script>
+</body>
+</html>
